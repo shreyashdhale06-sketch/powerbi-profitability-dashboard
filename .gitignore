@@ -1,0 +1,15 @@
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Temporary Power BI / backup files
+*.tmp
+*.bak
+~$*

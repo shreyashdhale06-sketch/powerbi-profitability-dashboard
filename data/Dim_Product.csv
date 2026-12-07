@@ -1,0 +1,19 @@
+ProductID,ProductName,Category,SubCategory,Brand
+P001,ProBook X14 Laptop,Technology,Laptops,Vertex
+P002,AeroPad 11 Tablet,Technology,Tablets,Vertex
+P003,UltraView 27 4K Monitor,Technology,Monitors,Lumina
+P004,SonicWave ANC Headset,Technology,Accessories,Auralis
+P005,CloudDock USB-C Hub,Technology,Accessories,Vertex
+P006,LaserJet Pro M420 Printer,Technology,Printers,PrintCore
+P007,ErgoLift Standing Desk,Furniture,Desks,FormaWork
+P008,AeroMesh Task Chair,Furniture,Chairs,FormaWork
+P009,Executive Walnut Conference Table,Furniture,Tables,NordicOak
+P010,Modular Acoustic Partition,Furniture,Partitions,FormaWork
+P011,SteelLock 4-Drawer Cabinet,Furniture,Storage,IronClad
+P012,LED Architect Desk Lamp,Furniture,Lighting,Lumina
+P013,A4 Premium Copy Paper (Case),Office Supplies,Paper,PureSheet
+P014,Archival Ring Binder Pack,Office Supplies,Binders,Organix
+P015,FinePoint Gel Pen Box (24),Office Supplies,Writing,ScriptPro
+P016,Thermal Label Roll Bundle,Office Supplies,Labels,PrintCore
+P017,High-Yield Toner Cartridge,Office Supplies,Consumables,PrintCore
+P018,Heavy-Duty Cross-Cut Shredder,Office Supplies,Machines,IronClad

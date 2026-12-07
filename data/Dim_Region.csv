@@ -1,0 +1,9 @@
+RegionID,RegionName,Country,SalesManager,RegionalTarget
+R01,North America,United States,Elena Vance,420000
+R02,North America,Canada,Elena Vance,180000
+R03,Europe,United Kingdom,Marcus Sterling,240000
+R04,Europe,Germany,Marcus Sterling,260000
+R05,Asia Pacific,Japan,Kenji Takahashi,230000
+R06,Asia Pacific,Australia,Kenji Takahashi,170000
+R07,Latin America,Brazil,Camila Ortega,150000
+R08,Latin America,Mexico,Camila Ortega,140000

@@ -1,0 +1,147 @@
+// ============================================================================
+// Profitability & Time Intelligence DAX Measures
+// ----------------------------------------------------------------------------
+// Recommended Practice:
+//   Create a dedicated measure table (e.g., "_Measures") using Enter Data ->
+//   Load, then place all measures below inside it for clean model hygiene.
+// ============================================================================
+
+
+// ----------------------------------------------------------------------------
+// 1. Core Financial Measures
+// ----------------------------------------------------------------------------
+
+// Net sales revenue after line-item discount percentage is applied.
+// Uses SUMX row-iteration over Fact_Sales for exact line-level accuracy.
+Total Revenue =
+SUMX (
+    Fact_Sales,
+    Fact_Sales[Quantity] * Fact_Sales[UnitPrice] * ( 1 - Fact_Sales[Discount] )
+)
+
+// Gross revenue prior to applying line-item discounts (useful for discount impact checks).
+Gross Revenue (Pre-Discount) =
+SUMX (
+    Fact_Sales,
+    Fact_Sales[Quantity] * Fact_Sales[UnitPrice]
+)
+
+// Total direct cost of goods sold (COGS) across all transactions.
+Total Cost =
+SUMX (
+    Fact_Sales,
+    Fact_Sales[Quantity] * Fact_Sales[UnitCost]
+)
+
+// Total discount value granted to customers.
+Total Discount Amount =
+[Gross Revenue (Pre-Discount)] - [Total Revenue]
+
+// Gross profit dollar amount: Net Revenue minus Direct Cost.
+Gross Profit =
+[Total Revenue] - [Total Cost]
+
+// Gross profit margin expressed as a percentage of net revenue.
+// Uses DIVIDE() to guard against divide-by-zero when Revenue is 0 or BLANK.
+Profit Margin % =
+DIVIDE (
+    [Gross Profit],
+    [Total Revenue],
+    0
+)
+
+
+// ----------------------------------------------------------------------------
+// 2. Volume & Target Measures
+// ----------------------------------------------------------------------------
+
+Total Orders =
+DISTINCTCOUNT ( Fact_Sales[OrderID] )
+
+Total Units Sold =
+SUM ( Fact_Sales[Quantity] )
+
+Average Order Value =
+DIVIDE (
+    [Total Revenue],
+    [Total Orders],
+    0
+)
+
+Regional Target =
+SUM ( Dim_Region[RegionalTarget] )
+
+Target Attainment % =
+DIVIDE (
+    [Total Revenue],
+    [Regional Target],
+    0
+)
+
+
+// ----------------------------------------------------------------------------
+// 3. Time Intelligence & Year-over-Year (YoY) Measures
+//    Requires Dim_Date marked as Date Table and linked 1:* to Fact_Sales[OrderDate].
+// ----------------------------------------------------------------------------
+
+// Gross Profit for the exact equivalent period in the prior calendar year.
+Prior Year Gross Profit =
+CALCULATE (
+    [Gross Profit],
+    SAMEPERIODLASTYEAR ( Dim_Date[Date] )
+)
+
+// Absolute dollar change in Gross Profit compared to the prior year.
+YoY Gross Profit Change =
+VAR CurrentProfit = [Gross Profit]
+VAR PriorProfit = [Prior Year Gross Profit]
+RETURN
+IF (
+    NOT ISBLANK ( PriorProfit ),
+    CurrentProfit - PriorProfit
+)
+
+// Percentage Year-over-Year (YoY) Gross Profit growth.
+// Returns BLANK() when prior-year profit is missing or zero to avoid misleading 100% spikes.
+YoY Growth % =
+VAR CurrentProfit = [Gross Profit]
+VAR PriorProfit = [Prior Year Gross Profit]
+RETURN
+IF (
+    NOT ISBLANK ( PriorProfit ) && PriorProfit <> 0,
+    DIVIDE ( CurrentProfit - PriorProfit, ABS ( PriorProfit ) )
+)
+
+// Prior Year Revenue and YoY Revenue Growth % for dual-metric trend comparisons.
+Prior Year Revenue =
+CALCULATE (
+    [Total Revenue],
+    SAMEPERIODLASTYEAR ( Dim_Date[Date] )
+)
+
+YoY Revenue Growth % =
+VAR CurrentRev = [Total Revenue]
+VAR PriorRev = [Prior Year Revenue]
+RETURN
+IF (
+    NOT ISBLANK ( PriorRev ) && PriorRev <> 0,
+    DIVIDE ( CurrentRev - PriorRev, PriorRev )
+)
+
+// Cumulative Year-to-Date Gross Profit for running annual performance tracking.
+YTD Gross Profit =
+TOTALYTD (
+    [Gross Profit],
+    Dim_Date[Date]
+)
+
+
+// ----------------------------------------------------------------------------
+// 4. Recommended Number Formats (Set in Measure Tools -> Formatting)
+// ----------------------------------------------------------------------------
+// - Total Revenue, Total Cost, Gross Profit, Prior Year Gross Profit,
+//   Total Discount Amount, Average Order Value, Regional Target,
+//   YTD Gross Profit, YoY Gross Profit Change       -> Currency ($#,##0)
+// - Profit Margin %, YoY Growth %,
+//   YoY Revenue Growth %, Target Attainment %       -> Percentage (0.0%)
+// - Total Orders, Total Units Sold                  -> Whole Number (#,##0)

@@ -1,0 +1,36 @@
+// ============================================================================
+// Calculated Date Dimension Table (Dim_Date) for Power BI Time Intelligence
+// ----------------------------------------------------------------------------
+// Instructions:
+//   1. In Power BI Desktop, go to Modeling -> New table.
+//   2. Paste this script to generate a contiguous calendar covering full years
+//      (2025-01-01 through 2026-12-31), which is required for SAMEPERIODLASTYEAR.
+//   3. Right-click Dim_Date -> Mark as date table -> Select [Date].
+//   4. Set Sort by Column:
+//        - [MonthName]      -> sort by [MonthNumber]
+//        - [MonthShort]     -> sort by [MonthNumber]
+//        - [YearMonth]      -> sort by [YearMonthSort]
+//        - [DayOfWeekName]  -> sort by [DayOfWeekNumber]
+// ============================================================================
+
+Dim_Date =
+VAR MinYear = YEAR ( MIN ( Fact_Sales[OrderDate] ) )
+VAR MaxYear = YEAR ( MAX ( Fact_Sales[OrderDate] ) )
+VAR StartDate = DATE ( MinYear, 1, 1 )
+VAR EndDate = DATE ( MaxYear, 12, 31 )
+RETURN
+ADDCOLUMNS (
+    CALENDAR ( StartDate, EndDate ),
+    "Year", YEAR ( [Date] ),
+    "QuarterNumber", QUARTER ( [Date] ),
+    "Quarter", "Q" & QUARTER ( [Date] ),
+    "YearQuarter", YEAR ( [Date] ) & "-Q" & QUARTER ( [Date] ),
+    "MonthNumber", MONTH ( [Date] ),
+    "MonthName", FORMAT ( [Date], "MMMM" ),
+    "MonthShort", FORMAT ( [Date], "MMM" ),
+    "YearMonth", FORMAT ( [Date], "YYYY-MM" ),
+    "YearMonthSort", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+    "DayOfWeekNumber", WEEKDAY ( [Date], 2 ), // Monday = 1 .. Sunday = 7
+    "DayOfWeekName", FORMAT ( [Date], "dddd" ),
+    "IsWeekend", IF ( WEEKDAY ( [Date], 2 ) >= 6, TRUE (), FALSE () )
+)
